@@ -73,7 +73,7 @@ final class FamilyCloudLiveTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["viewer.caption"].label.contains("Testkonto"))
         tap(app.buttons["viewer.delete"])
         tap(app.buttons["Foto löschen"])
-        if app.buttons["viewer.close"].exists { tap(app.buttons["viewer.close"]) }
+        closeViewerIfOpen()
         XCTAssertTrue(waitFor(timeout: 60) { cells.count == 1 }, errorText())
         goBack()
         XCTAssertTrue(waitFor(timeout: 60) { album.label.contains("1 Foto") }, album.label)
@@ -116,7 +116,7 @@ final class FamilyCloudLiveTests: XCTestCase {
         tap(cells.firstMatch)
         tap(app.buttons["viewer.delete"])
         tap(app.buttons["Foto löschen"])
-        if app.buttons["viewer.close"].exists { tap(app.buttons["viewer.close"]) }
+        closeViewerIfOpen()
         XCTAssertTrue(app.staticTexts["Noch keine Fotos"].waitForExistence(timeout: 60), errorText())
         goBack()
 
@@ -154,6 +154,14 @@ final class FamilyCloudLiveTests: XCTestCase {
     private func dismissPasswordPrompt() {
         let later = app.buttons["Später"]
         if later.waitForExistence(timeout: 20) { later.tap() }
+    }
+
+    /// Nach dem Löschen des letzten Fotos schließt sich die Ansicht von selbst, sonst bleibt sie offen.
+    private func closeViewerIfOpen() {
+        let close = app.buttons["viewer.close"]
+        if waitFor(timeout: 5, { !close.exists }) { return }
+        if close.exists, close.isHittable { close.tap() }
+        XCTAssertTrue(waitFor { !close.exists }, "Die Fotoansicht ist noch offen")
     }
 
     private func goBack() {
