@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Bilddateien: Nur Mitglieder der Familie kommen an die Fotos ihrer Alben.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isMember(familyId) {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/families/$(familyId)/members/$(request.auth.uid));
+    }
+
+    match /families/{familyId}/albums/{albumId}/{fileName} {
+      allow get, delete: if isMember(familyId);
+      // Nur Bilder, höchstens 10 MB. Vorhandene Dateien werden nicht überschrieben.
+      allow create: if isMember(familyId)
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
