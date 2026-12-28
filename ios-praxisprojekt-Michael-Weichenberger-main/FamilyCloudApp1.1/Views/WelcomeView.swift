@@ -3,6 +3,9 @@ import SwiftUI
 
 /// Anmelden, Konto anlegen oder als Gast mit Einladungscode beitreten.
 struct WelcomeView: View {
+    /// Im Oberflächentest bleibt der Passwort-Vorschlag von iOS aus, er verschluckt sonst die Eingabe.
+    static let isUnderTest = ProcessInfo.processInfo.arguments.contains("-uitest")
+
     private enum Mode: String, CaseIterable, Identifiable {
         case signIn = "Anmelden"
         case register = "Neu hier"
@@ -58,7 +61,7 @@ struct WelcomeView: View {
                             .accessibilityIdentifier("welcome.email")
                         SecureField(mode == .register ? "Passwort, mindestens 8 Zeichen" : "Passwort", text: $password)
                             // Im Demo-Modus gibt es kein echtes Konto, also auch kein Passwort zum Sichern.
-                            .textContentType(app.isDemo ? nil : (mode == .register ? .newPassword : .password))
+                            .textContentType(app.isDemo || WelcomeView.isUnderTest ? nil : (mode == .register ? .newPassword : .password))
                             .focused($focus, equals: .password)
                             .fieldStyle()
                             .accessibilityIdentifier("welcome.password")

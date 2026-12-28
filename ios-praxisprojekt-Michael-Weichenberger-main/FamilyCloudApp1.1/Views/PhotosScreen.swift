@@ -34,7 +34,7 @@ struct PhotosScreen: View {
                     if CameraPicker.isAvailable {
                         Button("Foto aufnehmen", systemImage: "camera") { showCamera = true }
                     }
-                    if app.isDemo {
+                    if app.isDemo || WelcomeView.isUnderTest {
                         Button("Beispielfoto", systemImage: "sparkles") { addSample() }
                             .accessibilityIdentifier("photos.addSample")
                     }

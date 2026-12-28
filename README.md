@@ -66,7 +66,7 @@ Die Regeln in `firebase/` lassen nur Mitglieder an die Daten ihrer Familie. Beit
 
 **Mit eigenem Firebase-Projekt:**
 
-1. In der [Firebase Console](https://console.firebase.google.com/) ein Projekt anlegen und dort Anmeldung per E-Mail, anonyme Anmeldung, Firestore und Storage einschalten.
+1. In der [Firebase Console](https://console.firebase.google.com/) ein Projekt anlegen und dort Anmeldung per E-Mail, anonyme Anmeldung, Firestore und Storage einschalten. Storage braucht bei Firebase inzwischen den Blaze-Tarif.
 2. Eine iOS-App mit der Bundle-ID des Projekts hinzufügen und die Datei `GoogleService-Info.plist` in den Ordner `FamilyCloudApp1.1` legen. Sie gehört nicht ins Repository und steht in der `.gitignore`.
 3. Die Regeln einspielen. Ohne sie bleiben die Daten entweder gesperrt oder für alle offen:
 
@@ -95,7 +95,13 @@ cd ios-praxisprojekt-Michael-Weichenberger-main
 xcodebuild test -project FamilyCloudApp1.1.xcodeproj -scheme FamilyCloud -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
-Die Anbindung an Firebase und die Regeln sind damit nicht abgedeckt.
+Ein dritter Oberflächentest (`FamilyCloudLiveTests`) spielt denselben Weg gegen ein echtes Firebase-Projekt durch: Konto anlegen, Familie gründen, Album anlegen, Fotos hochladen, ansehen und löschen, als Gast mit Code beitreten, neu anmelden und das Konto wieder löschen. Er läuft nur, wenn die `GoogleService-Info.plist` im Projekt liegt und ein Testpasswort mitgegeben wird. Sonst wird er übersprungen.
+
+```bash
+TEST_RUNNER_FAMILY_LIVE_PASSWORD='<testpasswort>' xcodebuild test -project FamilyCloudApp1.1.xcodeproj -scheme FamilyCloud -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:FamilyCloudUITests/FamilyCloudLiveTests
+```
+
+Der Test legt ein Konto mit zufälliger Adresse an und löscht es am Ende wieder. Die Testfamilie bleibt in Firestore stehen und muss von Hand entfernt werden.
 
 ---
 

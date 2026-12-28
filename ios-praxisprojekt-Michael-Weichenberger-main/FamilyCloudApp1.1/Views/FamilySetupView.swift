@@ -24,6 +24,8 @@ struct FamilySetupView: View {
                     TextField("Name der Familie", text: $familyName)
                         .fieldStyle()
                         .accessibilityIdentifier("setup.familyName")
+                        .submitLabel(.done)
+                        .onSubmit { Task { await session.createFamily(name: familyName) } }
                     Button("Familie gründen") {
                         Task { await session.createFamily(name: familyName) }
                     }
