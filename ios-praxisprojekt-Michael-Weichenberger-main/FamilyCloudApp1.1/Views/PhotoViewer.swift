@@ -10,6 +10,8 @@ struct PhotoViewer: View {
     @Environment(\.dismiss) private var dismiss
     @State private var currentID: String?
     @State private var confirmDelete = false
+    @State private var confirmReport = false
+    @State private var reported = false
     @State private var shareImage: Image?
 
     var body: some View {
@@ -41,6 +43,19 @@ struct PhotoViewer: View {
         } message: {
             Text("Es verschwindet für die ganze Familie.")
         }
+        .confirmationDialog("Foto melden?", isPresented: $confirmReport, titleVisibility: .visible) {
+            Button("Als anstößig melden", role: .destructive) {
+                Task { if let photo = current, await store.report(photo) { reported = true } }
+            }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Die Meldung geht an den Betreiber und wird innerhalb von 24 Stunden geprüft. Jedes Mitglied kann das Foto auch sofort selbst löschen.")
+        }
+        .alert("Danke für die Meldung", isPresented: $reported) {
+            Button("OK") {}
+        } message: {
+            Text("Wir prüfen das Foto innerhalb von 24 Stunden.")
+        }
         .onAppear { if currentID == nil { currentID = start.id } }
         .task(id: currentID) { await loadShareImage() }
     }
@@ -61,6 +76,9 @@ struct PhotoViewer: View {
                 }
                 .modifier(BarButton())
             }
+            Button("Melden", systemImage: "flag") { confirmReport = true }
+                .modifier(BarButton())
+                .accessibilityIdentifier("viewer.report")
             Button("Löschen", systemImage: "trash") { confirmDelete = true }
                 .modifier(BarButton())
                 .accessibilityIdentifier("viewer.delete")

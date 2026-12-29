@@ -19,6 +19,10 @@ Familienfotos liegen oft auf fünf Handys verteilt. Mit dieser iPhone-App legt d
 - Mehrere Fotos auf einmal aus der Mediathek hochladen oder direkt mit der Kamera aufnehmen
 - Fotos groß ansehen, durchblättern, vergrößern, teilen und einzeln löschen
 - Einladungscode kopieren oder weitergeben, Mitglieder der Familie sehen
+- Fotos als anstößig melden, die Meldung geht an den Betreiber
+- Zustimmung zu den [Nutzungsbedingungen](NUTZUNGSBEDINGUNGEN.md) vor dem Anlegen eines Kontos oder dem Beitritt als Gast
+- Löscht das letzte Mitglied sein Konto, verschwinden auch die Familie und ihre Fotos
+- [Datenschutzerklärung](DATENSCHUTZ.md) in der App verlinkt
 - Helles und dunkles Erscheinungsbild
 
 ## Zum Projekt

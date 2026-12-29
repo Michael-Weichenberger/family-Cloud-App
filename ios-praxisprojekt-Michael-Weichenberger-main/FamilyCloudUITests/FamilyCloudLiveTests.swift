@@ -41,6 +41,7 @@ final class FamilyCloudLiveTests: XCTestCase {
 
         // Konto anlegen
         tap(app.segmentedControls.buttons["Neu hier"])
+        tap(app.buttons["welcome.terms"])
         type("Testkonto", into: app.textFields["welcome.name"])
         type(email, into: app.textFields["welcome.email"])
         type(password + "\n", into: app.secureTextFields["welcome.password"])
@@ -71,6 +72,10 @@ final class FamilyCloudLiveTests: XCTestCase {
         tap(cells.firstMatch)
         XCTAssertTrue(app.staticTexts["viewer.caption"].waitForExistence(timeout: 60), errorText())
         XCTAssertTrue(app.staticTexts["viewer.caption"].label.contains("Testkonto"))
+        tap(app.buttons["viewer.report"])
+        tap(app.buttons["Als anstößig melden"])
+        XCTAssertTrue(app.alerts["Danke für die Meldung"].waitForExistence(timeout: 60), errorText())
+        tap(app.alerts.buttons["OK"])
         tap(app.buttons["viewer.delete"])
         tap(app.buttons["Foto löschen"])
         closeViewerIfOpen()
@@ -92,6 +97,7 @@ final class FamilyCloudLiveTests: XCTestCase {
 
         // Ein Gast tritt mit dem Code bei und sieht das Album
         tap(app.segmentedControls.buttons["Als Gast"])
+        tap(app.buttons["welcome.terms"])
         type("Gast", into: app.textFields["welcome.name"])
         type(code + "\n", into: app.textFields["welcome.code"])
         XCTAssertTrue(app.navigationBars["Livetest"].waitForExistence(timeout: 60), errorText())
@@ -129,6 +135,15 @@ final class FamilyCloudLiveTests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 30))
         tap(confirm)
         XCTAssertTrue(app.buttons["welcome.submit"].waitForExistence(timeout: 60), errorText())
+
+        // Mit dem letzten Mitglied ist die Familie verschwunden: Der Code gilt nicht mehr
+        tap(app.segmentedControls.buttons["Als Gast"])
+        tap(app.buttons["welcome.terms"])
+        type("Nachzügler", into: app.textFields["welcome.name"])
+        type(code + "\n", into: app.textFields["welcome.code"])
+        let message = app.staticTexts["message.error"]
+        XCTAssertTrue(message.waitForExistence(timeout: 60), "Der alte Code wurde noch angenommen")
+        XCTAssertTrue(message.label.contains("Einladungscode gibt es nicht"), message.label)
     }
 
     // MARK: Hilfen

@@ -69,6 +69,12 @@ struct SettingsView: View {
                     }
                 }
 
+                Section("Rechtliches") {
+                    Link("Nutzungsbedingungen", destination: Legal.terms)
+                    Link("Datenschutzerklärung", destination: Legal.privacyPolicy)
+                        .accessibilityIdentifier("settings.privacy")
+                }
+
                 if let error = session.errorMessage {
                     Section { MessageRow(text: error) }
                 }
@@ -93,7 +99,7 @@ struct SettingsView: View {
                 }
                 Button("Abbrechen", role: .cancel) {}
             } message: {
-                Text("Dein Konto und deine Mitgliedschaft werden entfernt. Die Fotos bleiben der Familie erhalten.")
+                Text("Dein Konto und deine Mitgliedschaft werden entfernt. Die Fotos bleiben der Familie erhalten. Bist du das letzte Mitglied, werden auch die Familie und alle ihre Fotos gelöscht.")
             }
             .task { await session.loadMembers() }
             .disabled(session.isBusy)

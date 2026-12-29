@@ -127,6 +127,21 @@ final class DemoBackendTests: XCTestCase {
         await XCTAssertThrows(BackendError.notFound) { _ = try await backend.imageData(path: second.path) }
     }
 
+    func testFotoMeldenErreichtDenBetreiber() async throws {
+        let backend = DemoBackend()
+        _ = try await backend.register(name: "Anna", email: "anna@example.com", password: "geheim123")
+        let family = try await backend.createFamily(name: "Meier")
+        let album = try await backend.createAlbum(familyID: family.id, name: "Urlaub")
+        let photo = try await backend.addPhoto(familyID: family.id, albumID: album.id, upload: try upload(1))
+        var reports = await backend.reportedPhotoIDs
+        XCTAssertEqual(reports, [], "Gegenprobe: Vorher gibt es keine Meldung")
+        try await backend.reportPhoto(familyID: family.id, photo: photo)
+        reports = await backend.reportedPhotoIDs
+        XCTAssertEqual(reports, [photo.id])
+        try await backend.deletePhoto(familyID: family.id, photo: photo)
+        await XCTAssertThrows(BackendError.notFound) { try await backend.reportPhoto(familyID: family.id, photo: photo) }
+    }
+
     func testAlbumLoeschenNimmtAlleFotosMit() async throws {
         let backend = DemoBackend()
         _ = try await backend.register(name: "Anna", email: "anna@example.com", password: "geheim123")
@@ -150,6 +165,43 @@ final class DemoBackendTests: XCTestCase {
         _ = try await backend.signIn(email: "anna@example.com", password: "geheim123")
         let members = try await backend.members(familyID: family.id)
         XCTAssertEqual(members.map(\.name), ["Anna"])
+    }
+
+    func testLetztesMitgliedNimmtFamilieMit() async throws {
+        let backend = DemoBackend()
+        _ = try await backend.register(name: "Anna", email: "anna@example.com", password: "geheim123")
+        let family = try await backend.createFamily(name: "Meier")
+        let album = try await backend.createAlbum(familyID: family.id, name: "Urlaub")
+        for seed in 1...2 { _ = try await backend.addPhoto(familyID: family.id, albumID: album.id, upload: try upload(seed)) }
+        var stored = await backend.storedImageCount
+        XCTAssertEqual(stored, 4, "Gegenprobe: Die Fotos liegen vorher im Speicher")
+        try await backend.deleteAccount()
+        stored = await backend.storedImageCount
+        XCTAssertEqual(stored, 0, "die Fotos der Familie sind weg")
+        _ = try await backend.register(name: "Ben", email: "ben@example.com", password: "geheim123")
+        await XCTAssertThrows(BackendError.inviteNotFound) { _ = try await backend.joinFamily(code: family.inviteCode) }
+    }
+
+    func testLetzterGastNimmtFamilieMit() async throws {
+        let backend = DemoBackend()
+        _ = try await backend.register(name: "Anna", email: "anna@example.com", password: "geheim123")
+        let family = try await backend.createFamily(name: "Meier")
+        try await backend.signOut()
+        _ = try await backend.signInAsGuest(name: "Gast")
+        _ = try await backend.joinFamily(code: family.inviteCode)
+        _ = try await backend.signIn(email: "anna@example.com", password: "geheim123")
+        try await backend.deleteAccount()
+        // Der Gast ist noch Mitglied: Die Familie bleibt.
+        _ = try await backend.signInAsGuest(name: "Zweiter")
+        _ = try await backend.joinFamily(code: family.inviteCode)
+        try await backend.signOut()
+        _ = try await backend.signInAsGuest(name: "Dritter")
+        _ = try await backend.joinFamily(code: family.inviteCode)
+        try await backend.signOut()
+        // Der erste Gast hat sich nie abgemeldet, er hält die Familie weiter.
+        _ = try await backend.signInAsGuest(name: "Vierter")
+        let again = try await backend.joinFamily(code: family.inviteCode)
+        XCTAssertEqual(again.id, family.id)
     }
 
     func testBeispielfamilieHatAlbenUndFotos() async throws {
@@ -334,6 +386,7 @@ private actor CountingBackend: FamilyBackend {
     func photos(familyID: String, albumID: String) async throws -> [Photo] { [] }
     func addPhoto(familyID: String, albumID: String, upload: PhotoUpload) async throws -> Photo { throw BackendError.notSignedIn }
     func deletePhoto(familyID: String, photo: Photo) async throws {}
+    func reportPhoto(familyID: String, photo: Photo) async throws {}
 }
 
 func XCTAssertThrows(_ expected: BackendError, file: StaticString = #filePath, line: UInt = #line, _ work: () async throws -> Void) async {

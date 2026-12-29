@@ -216,6 +216,16 @@ final class FirebaseBackend: FamilyBackend, @unchecked Sendable {
         }
     }
 
+    func reportPhoto(familyID: String, photo: Photo) async throws {
+        try await mapped {
+            guard let uid = self.auth.currentUser?.uid else { throw BackendError.notSignedIn }
+            try await self.db.collection("reports").document().setData([
+                "familyId": familyID, "albumId": photo.albumID, "photoId": photo.id, "path": photo.path,
+                "uploadedBy": photo.uploadedBy, "reportedBy": uid, "createdAt": FieldValue.serverTimestamp(),
+            ])
+        }
+    }
+
     func deletePhoto(familyID: String, photo: Photo) async throws {
         try await mapped {
             let albumRef = self.albumCollection(familyID).document(photo.albumID)
@@ -263,7 +273,21 @@ final class FirebaseBackend: FamilyBackend, @unchecked Sendable {
     private func removeData(of uid: String) async throws {
         let userRef = userDocument(uid)
         if let familyID = try await userRef.getDocument().data()?["familyId"] as? String {
-            try await db.collection("families").document(familyID).collection("members").document(uid).delete()
+            let familyRef = db.collection("families").document(familyID)
+            let members = try await familyRef.collection("members").getDocuments().documents
+            // Geht das letzte Mitglied, käme niemand mehr an die Familie heran: Alben, Fotos,
+            // Einladungscode und die Familie selbst gehen mit. Der eigene Eintrag kommt zuletzt,
+            // weil die Regeln das Löschen nur Mitgliedern erlauben.
+            if members.contains(where: { $0.documentID == uid }), members.count == 1 {
+                for album in try await albumCollection(familyID).getDocuments().documents {
+                    try await deleteAlbum(familyID: familyID, albumID: album.documentID)
+                }
+                if let code = try await familyRef.getDocument().data()?["inviteCode"] as? String {
+                    try await db.collection("invites").document(code).delete()
+                }
+                try await familyRef.delete()
+            }
+            try await familyRef.collection("members").document(uid).delete()
         }
         try await userRef.delete()
     }

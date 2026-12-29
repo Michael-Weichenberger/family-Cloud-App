@@ -123,6 +123,18 @@ public final class PhotosStore {
         }
     }
 
+    /// Meldet ein Foto an den Betreiber. Gibt zurück, ob die Meldung angekommen ist.
+    @discardableResult
+    public func report(_ photo: Photo) async -> Bool {
+        do {
+            try await backend.reportPhoto(familyID: familyID, photo: photo)
+            return true
+        } catch {
+            errorMessage = SessionStore.message(for: error)
+            return false
+        }
+    }
+
     public func delete(_ photo: Photo) async {
         do {
             try await backend.deletePhoto(familyID: familyID, photo: photo)

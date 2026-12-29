@@ -17,6 +17,16 @@ final class FamilyCloudUITests: XCTestCase {
         type("Anna", into: app.textFields["welcome.name"])
         type("anna@example.com", into: app.textFields["welcome.email"])
         type("geheim123", into: app.secureTextFields["welcome.password"])
+
+        // Ohne Zustimmung zu den Nutzungsbedingungen gibt es kein Konto
+        let terms = app.buttons["welcome.terms"]
+        XCTAssertEqual(terms.value as? String, "nicht zugestimmt", "Die Zustimmung muss anfangs aus sein")
+        app.buttons["welcome.submit"].tap()
+        XCTAssertTrue(app.staticTexts["message.error"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["message.error"].label.contains("Nutzungsbedingungen"))
+        XCTAssertFalse(app.textFields["setup.familyName"].exists)
+        terms.tap()
+        XCTAssertEqual(terms.value as? String, "zugestimmt")
         app.buttons["welcome.submit"].tap()
 
         // Familie gründen
@@ -46,6 +56,10 @@ final class FamilyCloudUITests: XCTestCase {
         app.buttons.matching(identifier: "photo.cell").firstMatch.tap()
         XCTAssertTrue(app.staticTexts["viewer.caption"].waitForExistence(timeout: 30))
         XCTAssertTrue(app.staticTexts["viewer.caption"].label.contains("Anna"))
+        app.buttons["viewer.report"].tap()
+        app.buttons["Als anstößig melden"].tap()
+        XCTAssertTrue(app.alerts["Danke für die Meldung"].waitForExistence(timeout: 30))
+        app.alerts.buttons["OK"].tap()
         app.buttons["viewer.delete"].tap()
         app.buttons["Foto löschen"].tap()
         closeViewer()
@@ -80,6 +94,7 @@ final class FamilyCloudUITests: XCTestCase {
     func testBeitretenMitCode() {
         app.segmentedControls.buttons["Als Gast"].tap()
         type("Opa Karl", into: app.textFields["welcome.name"])
+        app.buttons["welcome.terms"].tap()
 
         // Ein falscher Code wird abgelehnt
         type("zzzz-zzzz", into: app.textFields["welcome.code"])

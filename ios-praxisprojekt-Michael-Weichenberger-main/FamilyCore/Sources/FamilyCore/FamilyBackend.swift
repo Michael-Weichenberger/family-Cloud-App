@@ -28,5 +28,7 @@ public protocol FamilyBackend: AnyObject, Sendable {
     func photos(familyID: String, albumID: String) async throws -> [Photo]
     func addPhoto(familyID: String, albumID: String, upload: PhotoUpload) async throws -> Photo
     func deletePhoto(familyID: String, photo: Photo) async throws
+    /// Meldet ein anstößiges Foto an den Betreiber.
+    func reportPhoto(familyID: String, photo: Photo) async throws
     func imageData(path: String) async throws -> Data
 }

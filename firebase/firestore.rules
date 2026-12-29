@@ -39,6 +39,8 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/families/$(request.resource.data.familyId)).data.inviteCode == code
         && getAfter(/databases/$(database)/documents/families/$(request.resource.data.familyId)).data.createdBy == request.auth.uid
         && !exists(/databases/$(database)/documents/families/$(request.resource.data.familyId));
+      // Der Code verschwindet zusammen mit der Familie.
+      allow delete: if isMember(resource.data.familyId);
     }
 
     match /families/{familyId} {
@@ -49,7 +51,8 @@ service cloud.firestore {
         && shortText(request.resource.data.name, 60)
         // Zur Familie gehört immer der passende Einladungscode.
         && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.familyId == familyId;
-      // Name und Code einer Familie stehen fest, gelöscht wird sie in der App nicht.
+      // Name und Code einer Familie stehen fest. Gelöscht wird sie, wenn das letzte Mitglied geht.
+      allow delete: if isMember(familyId);
 
       match /members/{uid} {
         allow read: if isMember(familyId);
@@ -82,6 +85,14 @@ service cloud.firestore {
             && request.resource.data.thumbPath == 'families/' + familyId + '/albums/' + albumId + '/' + photoId + '_thumb.jpg';
         }
       }
+    }
+
+    // Meldungen anstößiger Fotos. Mitglieder legen sie an, lesen kann sie nur der Betreiber
+    // in der Firebase-Konsole.
+    match /reports/{reportId} {
+      allow create: if isMember(request.resource.data.familyId)
+        && request.resource.data.reportedBy == request.auth.uid
+        && request.resource.data.keys().hasOnly(['familyId', 'albumId', 'photoId', 'path', 'uploadedBy', 'reportedBy', 'createdAt']);
     }
 
     // Alles andere bleibt zu.

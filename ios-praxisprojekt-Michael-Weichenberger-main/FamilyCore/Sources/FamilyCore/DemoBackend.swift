@@ -217,6 +217,16 @@ public actor DemoBackend: FamilyBackend {
     /// Nur für Tests: wie viele Bilddateien gerade gespeichert sind.
     public var storedImageCount: Int { images.count }
 
+    /// Die IDs der gemeldeten Fotos, in der Reihenfolge der Meldungen.
+    public private(set) var reportedPhotoIDs: [String] = []
+
+    public func reportPhoto(familyID: String, photo: Photo) async throws {
+        try await pause()
+        _ = try requireUser()
+        guard families[familyID]?.photos[photo.albumID]?.contains(where: { $0.id == photo.id }) == true else { throw BackendError.notFound }
+        reportedPhotoIDs.append(photo.id)
+    }
+
     // MARK: Intern
 
     private func pause() async throws {
@@ -258,6 +268,14 @@ public actor DemoBackend: FamilyBackend {
     private func removeAccount(_ id: String) {
         if let familyID = accounts[id]?.user.familyID {
             families[familyID]?.members.removeAll { $0.id == id }
+            // Ohne Mitglieder käme niemand mehr an die Familie heran: Sie geht samt Fotos mit.
+            if let record = families[familyID], record.members.isEmpty {
+                for photo in record.photos.values.joined() {
+                    images[photo.path] = nil
+                    images[photo.thumbPath] = nil
+                }
+                families[familyID] = nil
+            }
         }
         accounts[id] = nil
     }

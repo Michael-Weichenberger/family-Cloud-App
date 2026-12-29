@@ -22,6 +22,9 @@ struct WelcomeView: View {
     @State private var email = ""
     @State private var password = ""
     @State private var code = ""
+    /// Die Zustimmung zu den Nutzungsbedingungen. Sie steht anfangs aus und gilt nicht für später.
+    @State private var acceptedTerms = false
+    @State private var termsMissing = false
     @FocusState private var focus: Field?
 
     var body: some View {
@@ -70,7 +73,10 @@ struct WelcomeView: View {
                 .onSubmit(advance)
 
                 VStack(spacing: 14) {
-                    if let error = session.errorMessage { MessageRow(text: error) }
+                    if mode != .signIn { termsRow }
+                    if termsMissing, !acceptedTerms, mode != .signIn {
+                        MessageRow(text: "Bitte stimme zuerst den Nutzungsbedingungen zu.")
+                    } else if let error = session.errorMessage { MessageRow(text: error) }
                     if let notice = session.notice { MessageRow(text: notice, kind: .notice) }
                     Button(action: submit) {
                         if session.isBusy { ProgressView().tint(Theme.onAccent) } else { Text(actionTitle) }
@@ -90,6 +96,9 @@ struct WelcomeView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
+                    Link("Datenschutzerklärung", destination: Legal.privacyPolicy)
+                        .font(.footnote)
+                        .accessibilityIdentifier("welcome.privacy")
                 }
             }
             .padding(.horizontal, 24)
@@ -153,8 +162,35 @@ struct WelcomeView: View {
         }
     }
 
+    /// Ohne ausdrückliche Zustimmung gibt es kein Konto und keinen Gastzugang.
+    private var termsRow: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Button {
+                acceptedTerms.toggle()
+            } label: {
+                Image(systemName: acceptedTerms ? "checkmark.square.fill" : "square")
+                    .font(.title2)
+                    .foregroundStyle(acceptedTerms ? Theme.accent : .secondary)
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .accessibilityLabel("Nutzungsbedingungen zustimmen")
+            .accessibilityValue(acceptedTerms ? "zugestimmt" : "nicht zugestimmt")
+            .accessibilityIdentifier("welcome.terms")
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Ich stimme den Nutzungsbedingungen zu. Anstößige Inhalte und Belästigung werden nicht geduldet.")
+                Link("Nutzungsbedingungen lesen", destination: Legal.terms)
+            }
+            .font(.footnote)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
     private func submit() {
         focus = nil
+        guard mode == .signIn || acceptedTerms else {
+            termsMissing = true
+            return
+        }
         Task {
             switch mode {
             case .signIn: await session.signIn(email: email, password: password)
