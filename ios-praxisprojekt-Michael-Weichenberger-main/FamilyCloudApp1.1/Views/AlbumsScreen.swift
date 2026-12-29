@@ -87,7 +87,13 @@ struct AlbumsScreen: View {
                 }
                 .padding(.top, 80)
             } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16)], spacing: 20) {
+                Text(summary(store.albums))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .accessibilityIdentifier("albums.summary")
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14, alignment: .top)], spacing: 14) {
                     ForEach(store.albums) { album in
                         NavigationLink(value: album) {
                             AlbumCard(album: album)
@@ -103,7 +109,9 @@ struct AlbumsScreen: View {
                         }
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
             }
         }
         .refreshable { await store.load() }
@@ -112,6 +120,12 @@ struct AlbumsScreen: View {
         }
         // Lädt auch beim Zurückkommen aus einem Album neu, damit Anzahl und Titelbild stimmen.
         .onAppear { Task { await store.load() } }
+    }
+
+    private func summary(_ albums: [Album]) -> String {
+        let photos = albums.reduce(0) { $0 + $1.photoCount }
+        let albumText = albums.count == 1 ? "1 Album" : "\(albums.count) Alben"
+        return "\(albumText) · \(photos == 1 ? "1 Foto" : "\(photos) Fotos")"
     }
 
     private var deleteTitle: String {
@@ -133,33 +147,34 @@ struct NameSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
+    @State private var height: CGFloat = 260
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 16) {
-                TextField(placeholder, text: $text)
-                    .focused($focused)
-                    .submitLabel(.done)
-                    .onSubmit(save)
-                    .fieldStyle()
-                    .accessibilityIdentifier("name.field")
-                Button(action, action: save)
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(isEmpty)
-                    .accessibilityIdentifier("name.save")
-                Spacer(minLength: 0)
-            }
-            .padding(20)
-            .background(Theme.background)
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
-                }
-            }
+        VStack(spacing: 14) {
+            Text(title)
+                .font(Theme.title(.title3))
+                .accessibilityAddTraits(.isHeader)
+            TextField(placeholder, text: $text)
+                .focused($focused)
+                .submitLabel(.done)
+                .onSubmit(save)
+                .fieldStyle()
+                .accessibilityIdentifier("name.field")
+            Button(action, action: save)
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(isEmpty)
+                .accessibilityIdentifier("name.save")
+            Button("Abbrechen") { dismiss() }
+                .font(.body.weight(.medium))
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .presentationDetents([.height(240)])
+        .padding(.horizontal, 24)
+        .padding(.top, 30)
+        .padding(.bottom, 8)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        .presentationDetents([.height(height)])
+        .presentationBackground(Theme.background)
+        .presentationDragIndicator(.visible)
         .onAppear { focused = true }
     }
 
@@ -174,28 +189,36 @@ struct NameSheet: View {
     }
 }
 
-/// Ein Album im Raster: Titelbild, Name, Anzahl der Fotos.
+/// Ein Album im Raster: eine große Fotokarte mit Name und Anzahl im Bild.
 struct AlbumCard: View {
     let album: Album
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Color.clear
-                .aspectRatio(1, contentMode: .fit)
-                .overlay { RemoteImage(path: album.coverThumbPath) }
-                .clipShape(.rect(cornerRadius: Theme.corner))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(album.name)
-                    .font(.system(.headline, design: .serif))
-                    .lineLimit(1)
-                Text(subtitle)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+        Color.clear
+            .aspectRatio(4 / 5, contentMode: .fit)
+            .overlay { RemoteImage(path: album.coverThumbPath) }
+            .overlay(alignment: .bottomLeading) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(album.name)
+                        .font(Theme.title(.headline))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Text(subtitle)
+                        .font(.caption)
+                        .opacity(0.9)
+                        .lineLimit(1)
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 12)
+                .padding(.top, 44)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Der Verlauf dunkelt das Foto unten ab, damit die Schrift auf jedem Bild lesbar bleibt.
+                .background(LinearGradient(colors: [.clear, .black.opacity(0.72)], startPoint: .top, endPoint: .bottom))
             }
-        }
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
+            .clipShape(.rect(cornerRadius: Theme.corner))
+            .contentShape(.rect)
+            .accessibilityElement(children: .combine)
     }
 
     private var subtitle: String {

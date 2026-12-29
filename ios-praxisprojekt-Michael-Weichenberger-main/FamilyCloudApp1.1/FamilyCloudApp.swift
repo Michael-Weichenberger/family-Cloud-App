@@ -6,6 +6,10 @@ import SwiftUI
 struct FamilyCloudApp: App {
     @State private var app = AppModel.make()
 
+    init() {
+        Theme.applyNavigationFonts()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()

@@ -15,13 +15,18 @@ struct SettingsView: View {
             Form {
                 if let family = session.family {
                     Section {
-                        LabeledContent("Einladungscode") {
+                        VStack(spacing: 6) {
+                            Text("Einladungscode")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
                             Text(InviteCode.formatted(family.inviteCode))
-                                .font(.body.monospaced().weight(.semibold))
+                                .font(.system(.title, design: .monospaced).weight(.semibold))
                                 .foregroundStyle(Theme.accent)
                                 .textSelection(.enabled)
                                 .accessibilityIdentifier("settings.code")
                         }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
                         Button(copied ? "Kopiert" : "Code kopieren", systemImage: copied ? "checkmark" : "doc.on.doc") {
                             UIPasteboard.general.string = InviteCode.formatted(family.inviteCode)
                             copied = true
@@ -31,21 +36,30 @@ struct SettingsView: View {
                         }
                     } header: {
                         Text(family.name)
+                            .font(Theme.title(.title3))
+                            .foregroundStyle(Color(uiColor: .label))
+                            .textCase(nil)
+                            .padding(.bottom, 4)
                     } footer: {
                         Text("Wer den Code kennt, sieht alle Fotos der Familie. Gib ihn nur an Menschen weiter, die dazugehören.")
                     }
+                    .listRowBackground(Theme.surface)
 
                     Section("Mitglieder") {
                         ForEach(session.members) { member in
-                            LabeledContent(member.name) {
+                            HStack(spacing: 12) {
+                                Avatar(name: member.name)
+                                Text(member.name)
+                                Spacer()
                                 if member.id == session.user?.id {
-                                    Text("Du")
+                                    Text("Du").foregroundStyle(.secondary)
                                 } else if member.isGuest {
-                                    Text("Gast")
+                                    Text("Gast").foregroundStyle(.secondary)
                                 }
                             }
                         }
                     }
+                    .listRowBackground(Theme.surface)
                 }
 
                 Section {
@@ -68,17 +82,22 @@ struct SettingsView: View {
                         Text("Demo-Modus: Alles liegt nur im Arbeitsspeicher und ist nach dem Beenden der App weg.")
                     }
                 }
+                .listRowBackground(Theme.surface)
 
                 Section("Rechtliches") {
                     Link("Nutzungsbedingungen", destination: Legal.terms)
                     Link("Datenschutzerklärung", destination: Legal.privacyPolicy)
                         .accessibilityIdentifier("settings.privacy")
                 }
+                .listRowBackground(Theme.surface)
 
                 if let error = session.errorMessage {
                     Section { MessageRow(text: error) }
+                        .listRowBackground(Theme.surface)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Theme.background)
             .navigationTitle("Einstellungen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

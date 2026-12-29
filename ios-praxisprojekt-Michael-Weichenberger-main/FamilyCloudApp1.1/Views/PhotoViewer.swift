@@ -9,8 +9,9 @@ struct PhotoViewer: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var currentID: String?
-    @State private var confirmDelete = false
-    @State private var confirmReport = false
+    @State private var asking: Question?
+    /// Die bestätigte Rückfrage. Sie wird ausgeführt, sobald das Blatt zu ist.
+    @State private var confirmed: Question?
     @State private var reported = false
     @State private var shareImage: Image?
 
@@ -31,25 +32,28 @@ struct PhotoViewer: View {
             if let photo = current {
                 Text("Von \(photo.uploadedByName) · \(photo.createdAt.formatted(date: .long, time: .omitted))")
                     .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .background(.black.opacity(0.45), in: .capsule)
                     .padding(.bottom, 12)
                     .accessibilityIdentifier("viewer.caption")
             }
         }
         .preferredColorScheme(.dark)
-        .confirmationDialog("Foto löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Foto löschen", role: .destructive) { deleteCurrent() }
-            Button("Abbrechen", role: .cancel) {}
-        } message: {
-            Text("Es verschwindet für die ganze Familie.")
-        }
-        .confirmationDialog("Foto melden?", isPresented: $confirmReport, titleVisibility: .visible) {
-            Button("Als anstößig melden", role: .destructive) {
-                Task { if let photo = current, await store.report(photo) { reported = true } }
+        .sheet(item: $asking, onDismiss: runConfirmed) { question in
+            Group {
+                switch question {
+                case .delete:
+                    ConfirmSheet(title: "Foto löschen?", message: "Es verschwindet für die ganze Familie.",
+                                 action: "Foto löschen", systemImage: "trash") { confirmed = .delete }
+                case .report:
+                    ConfirmSheet(title: "Foto melden?",
+                                 message: "Die Meldung geht an den Betreiber und wird innerhalb von 24 Stunden geprüft. Jedes Mitglied kann das Foto auch sofort selbst löschen.",
+                                 action: "Als anstößig melden", systemImage: "flag") { confirmed = .report }
+                }
             }
-            Button("Abbrechen", role: .cancel) {}
-        } message: {
-            Text("Die Meldung geht an den Betreiber und wird innerhalb von 24 Stunden geprüft. Jedes Mitglied kann das Foto auch sofort selbst löschen.")
+            .preferredColorScheme(.dark)
         }
         .alert("Danke für die Meldung", isPresented: $reported) {
             Button("OK") {}
@@ -76,18 +80,29 @@ struct PhotoViewer: View {
                 }
                 .modifier(BarButton())
             }
-            Button("Melden", systemImage: "flag") { confirmReport = true }
+            Button("Melden", systemImage: "flag") { asking = .report }
                 .modifier(BarButton())
                 .accessibilityIdentifier("viewer.report")
-            Button("Löschen", systemImage: "trash") { confirmDelete = true }
+            Button("Löschen", systemImage: "trash") { asking = .delete }
                 .modifier(BarButton())
                 .accessibilityIdentifier("viewer.delete")
         }
         .labelStyle(.iconOnly)
-        .font(.title3)
+        .font(.body.weight(.medium))
         .foregroundStyle(.white)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 14)
         .padding(.vertical, 4)
+    }
+
+    private func runConfirmed() {
+        guard let question = confirmed else { return }
+        confirmed = nil
+        switch question {
+        case .delete:
+            deleteCurrent()
+        case .report:
+            Task { if let photo = current, await store.report(photo) { reported = true } }
+        }
     }
 
     private func loadShareImage() async {
@@ -111,12 +126,19 @@ struct PhotoViewer: View {
     }
 }
 
-/// Gibt den Symbolen der oberen Leiste eine Fläche, die ein Finger sicher trifft.
+private enum Question: String, Identifiable {
+    case delete, report
+    var id: String { rawValue }
+}
+
+/// Gibt den Symbolen der oberen Leiste eine Fläche, die ein Finger sicher trifft
+/// und die auch über einem hellen Foto zu sehen ist.
 private struct BarButton: ViewModifier {
     func body(content: Content) -> some View {
         content
             .frame(width: 44, height: 44)
-            .contentShape(.rect)
+            .background(.black.opacity(0.45), in: .circle)
+            .contentShape(.circle)
     }
 }
 

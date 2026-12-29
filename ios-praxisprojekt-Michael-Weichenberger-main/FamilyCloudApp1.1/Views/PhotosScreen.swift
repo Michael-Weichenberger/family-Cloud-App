@@ -78,7 +78,13 @@ struct PhotosScreen: View {
                                        description: Text("Tippe oben auf das Plus, um die ersten hinzuzufügen."))
                     .padding(.top, 80)
             } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 3), count: 3), spacing: 3) {
+                Text(summary(store.photos.count))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
                     ForEach(store.photos) { photo in
                         Button {
                             viewing = photo
@@ -86,7 +92,7 @@ struct PhotosScreen: View {
                             Color.clear
                                 .aspectRatio(1, contentMode: .fit)
                                 .overlay { RemoteImage(path: photo.thumbPath) }
-                                .clipped()
+                                .clipShape(.rect(cornerRadius: 10))
                                 .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
@@ -94,6 +100,8 @@ struct PhotosScreen: View {
                         .accessibilityIdentifier("photo.cell")
                     }
                 }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 16)
             }
         }
         .refreshable { await store.load() }
@@ -109,6 +117,11 @@ struct PhotosScreen: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: store.upload != nil || isPreparing)
+    }
+
+    private func summary(_ count: Int) -> String {
+        let photos = count == 1 ? "1 Foto" : "\(count) Fotos"
+        return album.createdByName.isEmpty ? photos : "\(photos) · angelegt von \(album.createdByName)"
     }
 
     /// Liest die gewählten Fotos, verkleinert sie abseits der Oberfläche und lädt sie hoch.
