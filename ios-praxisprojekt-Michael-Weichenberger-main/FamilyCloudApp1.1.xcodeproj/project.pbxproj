@@ -7,22 +7,36 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		DC7767202CE374F700DF8E8C /* FirebaseFirestoreCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = DC77671F2CE374F700DF8E8C /* FirebaseFirestoreCombine-Community */; };
-		DC7767222CE374F700DF8E8C /* FirebaseStorageCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = DC7767212CE374F700DF8E8C /* FirebaseStorageCombine-Community */; };
 		DC8E63C92CDA12E0008A907F /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = DC8E63C82CDA12E0008A907F /* FirebaseAuth */; };
-		DC8E63CB2CDA12E0008A907F /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = DC8E63CA2CDA12E0008A907F /* FirebaseDatabase */; };
 		DC8E63CD2CDA12E0008A907F /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = DC8E63CC2CDA12E0008A907F /* FirebaseFirestore */; };
 		DC8E63CF2CDA12E0008A907F /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = DC8E63CE2CDA12E0008A907F /* FirebaseStorage */; };
+		FA00000000000000000000A1 /* FamilyCore in Frameworks */ = {isa = PBXBuildFile; productRef = FA00000000000000000000A2 /* FamilyCore */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		FA00000000000000000000B9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DC8E63AC2CDA120B008A907F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DC8E63B32CDA120B008A907F;
+			remoteInfo = FamilyCloudApp1.1;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		DC8E63B42CDA120B008A907F /* FamilyCloudApp1.1.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FamilyCloudApp1.1.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FA00000000000000000000B1 /* FamilyCloudUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FamilyCloudUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		DC8E63B62CDA120B008A907F /* FamilyCloudApp1.1 */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = FamilyCloudApp1.1;
+			sourceTree = "<group>";
+		};
+		FA00000000000000000000B2 /* FamilyCloudUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FamilyCloudUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -32,12 +46,17 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DC8E63CB2CDA12E0008A907F /* FirebaseDatabase in Frameworks */,
+				FA00000000000000000000A1 /* FamilyCore in Frameworks */,
 				DC8E63CF2CDA12E0008A907F /* FirebaseStorage in Frameworks */,
 				DC8E63C92CDA12E0008A907F /* FirebaseAuth in Frameworks */,
-				DC7767202CE374F700DF8E8C /* FirebaseFirestoreCombine-Community in Frameworks */,
-				DC7767222CE374F700DF8E8C /* FirebaseStorageCombine-Community in Frameworks */,
 				DC8E63CD2CDA12E0008A907F /* FirebaseFirestore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FA00000000000000000000B4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -48,6 +67,7 @@
 			isa = PBXGroup;
 			children = (
 				DC8E63B62CDA120B008A907F /* FamilyCloudApp1.1 */,
+				FA00000000000000000000B2 /* FamilyCloudUITests */,
 				DC8E63B52CDA120B008A907F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -56,6 +76,7 @@
 			isa = PBXGroup;
 			children = (
 				DC8E63B42CDA120B008A907F /* FamilyCloudApp1.1.app */,
+				FA00000000000000000000B1 /* FamilyCloudUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -80,16 +101,37 @@
 			);
 			name = FamilyCloudApp1.1;
 			packageProductDependencies = (
+				FA00000000000000000000A2 /* FamilyCore */,
 				DC8E63C82CDA12E0008A907F /* FirebaseAuth */,
-				DC8E63CA2CDA12E0008A907F /* FirebaseDatabase */,
 				DC8E63CC2CDA12E0008A907F /* FirebaseFirestore */,
 				DC8E63CE2CDA12E0008A907F /* FirebaseStorage */,
-				DC77671F2CE374F700DF8E8C /* FirebaseFirestoreCombine-Community */,
-				DC7767212CE374F700DF8E8C /* FirebaseStorageCombine-Community */,
 			);
 			productName = FamilyCloudApp1.1;
 			productReference = DC8E63B42CDA120B008A907F /* FamilyCloudApp1.1.app */;
 			productType = "com.apple.product-type.application";
+		};
+		FA00000000000000000000B0 /* FamilyCloudUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FA00000000000000000000B8 /* Build configuration list for PBXNativeTarget "FamilyCloudUITests" */;
+			buildPhases = (
+				FA00000000000000000000B3 /* Sources */,
+				FA00000000000000000000B4 /* Frameworks */,
+				FA00000000000000000000B5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FA00000000000000000000BA /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				FA00000000000000000000B2 /* FamilyCloudUITests */,
+			);
+			name = FamilyCloudUITests;
+			packageProductDependencies = (
+			);
+			productName = FamilyCloudUITests;
+			productReference = FA00000000000000000000B1 /* FamilyCloudUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -104,6 +146,10 @@
 					DC8E63B32CDA120B008A907F = {
 						CreatedOnToolsVersion = 16.1;
 					};
+					FA00000000000000000000B0 = {
+						CreatedOnToolsVersion = 16.1;
+						TestTargetID = DC8E63B32CDA120B008A907F;
+					};
 				};
 			};
 			buildConfigurationList = DC8E63AF2CDA120B008A907F /* Build configuration list for PBXProject "FamilyCloudApp1.1" */;
@@ -116,6 +162,7 @@
 			mainGroup = DC8E63AB2CDA120B008A907F;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				FA00000000000000000000A3 /* XCLocalSwiftPackageReference "FamilyCore" */,
 				DC8E63C72CDA12E0008A907F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -124,12 +171,20 @@
 			projectRoot = "";
 			targets = (
 				DC8E63B32CDA120B008A907F /* FamilyCloudApp1.1 */,
+				FA00000000000000000000B0 /* FamilyCloudUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		DC8E63B22CDA120B008A907F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FA00000000000000000000B5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -146,7 +201,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FA00000000000000000000B3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FA00000000000000000000BA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DC8E63B32CDA120B008A907F /* FamilyCloudApp1.1 */;
+			targetProxy = FA00000000000000000000B9 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		DC8E63C02CDA120D008A907F /* Debug */ = {
@@ -281,6 +351,10 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Family Cloud";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Damit du Fotos direkt aufnehmen und ins Familienalbum legen kannst.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
@@ -316,6 +390,10 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Family Cloud";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Damit du Fotos direkt aufnehmen und ins Familienalbum legen kannst.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
@@ -334,6 +412,44 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		FA00000000000000000000B6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "M.Weichenberger.FamilyCloudUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = FamilyCloudApp1.1;
+			};
+			name = Debug;
+		};
+		FA00000000000000000000B7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "M.Weichenberger.FamilyCloudUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = FamilyCloudApp1.1;
 			};
 			name = Release;
 		};
@@ -358,7 +474,23 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		FA00000000000000000000B8 /* Build configuration list for PBXNativeTarget "FamilyCloudUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FA00000000000000000000B6 /* Debug */,
+				FA00000000000000000000B7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		FA00000000000000000000A3 /* XCLocalSwiftPackageReference "FamilyCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = FamilyCore;
+		};
+/* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
 		DC8E63C72CDA12E0008A907F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
@@ -372,25 +504,14 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		DC77671F2CE374F700DF8E8C /* FirebaseFirestoreCombine-Community */ = {
+		FA00000000000000000000A2 /* FamilyCore */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DC8E63C72CDA12E0008A907F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = "FirebaseFirestoreCombine-Community";
-		};
-		DC7767212CE374F700DF8E8C /* FirebaseStorageCombine-Community */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = DC8E63C72CDA12E0008A907F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = "FirebaseStorageCombine-Community";
+			productName = FamilyCore;
 		};
 		DC8E63C82CDA12E0008A907F /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DC8E63C72CDA12E0008A907F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAuth;
-		};
-		DC8E63CA2CDA12E0008A907F /* FirebaseDatabase */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = DC8E63C72CDA12E0008A907F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseDatabase;
 		};
 		DC8E63CC2CDA12E0008A907F /* FirebaseFirestore */ = {
 			isa = XCSwiftPackageProductDependency;

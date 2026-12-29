@@ -1,0 +1,103 @@
+rules_version = '2';
+
+// Wer was lesen und schreiben darf.
+// Grundsatz: Nur Mitglieder einer Familie sehen deren Daten. Alles, was hier nicht
+// ausdrücklich erlaubt ist, bleibt verboten.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(familyId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/families/$(familyId)/members/$(request.auth.uid));
+    }
+
+    function shortText(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+
+    // Das eigene Nutzerdokument: Name, E-Mail und die Familie.
+    match /users/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'isGuest', 'familyId'])
+        && shortText(request.resource.data.name, 60);
+    }
+
+    // Einladungscodes: Wer den Code kennt, darf ihn nachschlagen. Auflisten geht nicht,
+    // sonst könnte jeder alle Familien finden.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && code.matches('^[A-HJ-NP-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['familyId'])
+        // Der Code muss zu einer Familie gehören, die im selben Schreibvorgang
+        // vom selben Nutzer mit genau diesem Code angelegt wird.
+        && getAfter(/databases/$(database)/documents/families/$(request.resource.data.familyId)).data.inviteCode == code
+        && getAfter(/databases/$(database)/documents/families/$(request.resource.data.familyId)).data.createdBy == request.auth.uid
+        && !exists(/databases/$(database)/documents/families/$(request.resource.data.familyId));
+      // Der Code verschwindet zusammen mit der Familie.
+      allow delete: if isMember(resource.data.familyId);
+    }
+
+    match /families/{familyId} {
+      allow get: if isMember(familyId);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'inviteCode', 'createdBy', 'createdAt'])
+        && request.resource.data.createdBy == request.auth.uid
+        && shortText(request.resource.data.name, 60)
+        // Zur Familie gehört immer der passende Einladungscode.
+        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.familyId == familyId;
+      // Name und Code einer Familie stehen fest. Gelöscht wird sie, wenn das letzte Mitglied geht.
+      allow delete: if isMember(familyId);
+
+      match /members/{uid} {
+        allow read: if isMember(familyId);
+        // Beitreten darf nur, wer den Einladungscode dieser Familie vorlegt.
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name', 'isGuest', 'inviteCode', 'joinedAt'])
+          && shortText(request.resource.data.name, 60)
+          && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.familyId == familyId;
+        // Austreten kann jeder nur selbst.
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+
+      match /albums/{albumId} {
+        allow read, delete: if isMember(familyId);
+        allow create: if isMember(familyId)
+          && request.resource.data.createdBy == request.auth.uid
+          && shortText(request.resource.data.name, 60)
+          && request.resource.data.photoCount == 0;
+        allow update: if isMember(familyId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'photoCount', 'coverThumbPath'])
+          && shortText(request.resource.data.name, 60)
+          && request.resource.data.photoCount is int;
+
+        match /photos/{photoId} {
+          allow read, delete: if isMember(familyId);
+          allow create: if isMember(familyId)
+            && request.resource.data.uploadedBy == request.auth.uid
+            // Ein Foto zeigt nur auf Dateien im eigenen Album.
+            && request.resource.data.path == 'families/' + familyId + '/albums/' + albumId + '/' + photoId + '.jpg'
+            && request.resource.data.thumbPath == 'families/' + familyId + '/albums/' + albumId + '/' + photoId + '_thumb.jpg';
+        }
+      }
+    }
+
+    // Meldungen anstößiger Fotos. Mitglieder legen sie an, lesen kann sie nur der Betreiber
+    // in der Firebase-Konsole.
+    match /reports/{reportId} {
+      allow create: if isMember(request.resource.data.familyId)
+        && request.resource.data.reportedBy == request.auth.uid
+        && request.resource.data.keys().hasOnly(['familyId', 'albumId', 'photoId', 'path', 'uploadedBy', 'reportedBy', 'createdAt']);
+    }
+
+    // Alles andere bleibt zu.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

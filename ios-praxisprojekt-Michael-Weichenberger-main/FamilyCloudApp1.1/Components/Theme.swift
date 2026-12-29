@@ -1,0 +1,73 @@
+import SwiftUI
+import UIKit
+
+/// Farben und Schrift der App. Jede Farbe hat eine helle und eine dunkle Fassung.
+enum Theme {
+    /// Warmes Papier im Hellen, dunkles Holz im Dunklen.
+    static let background = dynamic(light: 0xFAF6F0, dark: 0x16120F)
+    /// Flächen, die sich vom Hintergrund abheben: Karten und Eingabefelder.
+    static let surface = dynamic(light: 0xFFFFFF, dark: 0x231D18)
+    /// Altrosa, die Farbe der ersten Fassung der App, kräftig genug für Text und Knöpfe.
+    static let accent = dynamic(light: 0xA85A5E, dark: 0xE6A9A6)
+    static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x2A1516)
+    static let accentSoft = dynamic(light: 0xF3E3E1, dark: 0x3A2A29)
+    static let line = dynamic(light: 0xE6DDD2, dark: 0x3A322B)
+
+    static let corner: CGFloat = 16
+
+    static func title(_ style: Font.TextStyle = .largeTitle) -> Font {
+        .system(style, design: .serif).weight(.semibold)
+    }
+
+    private static func dynamic(light: UInt32, dark: UInt32) -> Color {
+        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
+    }
+}
+
+private extension UIColor {
+    convenience init(hex: UInt32) {
+        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
+}
+
+/// Der große Knopf für die Hauptaktion eines Bildschirms.
+struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .foregroundStyle(Theme.onAccent)
+            .background(Theme.accent, in: .capsule)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+extension View {
+    /// Ein Eingabefeld im Stil der App.
+    func fieldStyle() -> some View {
+        padding(.horizontal, 16)
+            .frame(minHeight: 50)
+            .background(Theme.surface, in: .rect(cornerRadius: 12))
+            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line) }
+    }
+}
+
+/// Eine Fehlermeldung, die auffällt, ohne zu schreien.
+struct MessageRow: View {
+    enum Kind { case error, notice }
+
+    let text: String
+    var kind: Kind = .error
+
+    var body: some View {
+        Label(text, systemImage: kind == .error ? "exclamationmark.circle" : "checkmark.circle")
+            .font(.subheadline)
+            .foregroundStyle(kind == .error ? Color.red : Theme.accent)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier(kind == .error ? "message.error" : "message.notice")
+    }
+}
