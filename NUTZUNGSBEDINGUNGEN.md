@@ -30,5 +30,8 @@ Du kannst dein Konto jederzeit in den Einstellungen löschen. Konten, die gegen 
 
 ## Kontakt
 
-Michael Weichenberger
-E-Mail: [Kontaktadresse ergänzen]
+Michael Weichenberger, MW Webdesign  
+Deuringer Straße 1  
+86462 Langweid am Lech  
+Deutschland  
+E-Mail: info@mw-itservices.de
