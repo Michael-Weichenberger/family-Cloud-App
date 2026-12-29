@@ -29,9 +29,9 @@ struct Avatar: View {
     var body: some View {
         Text(initials)
             .font(Theme.title(.footnote))
-            .foregroundStyle(Theme.accent)
-            .frame(width: 36, height: 36)
-            .background(Theme.accentSoft, in: .circle)
+            .foregroundStyle(Theme.onAccent)
+            .frame(width: 38, height: 38)
+            .background(Theme.accentGradient, in: .circle)
             .accessibilityHidden(true)
     }
 }
@@ -48,5 +48,5 @@ private extension Avatar {
         Avatar(name: "Oma Helga")
     }
     .padding(40)
-    .background(Theme.background)
+    .atmosphere()
 }

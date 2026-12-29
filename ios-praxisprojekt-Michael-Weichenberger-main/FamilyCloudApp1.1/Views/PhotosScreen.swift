@@ -24,7 +24,7 @@ struct PhotosScreen: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.background)
+        .atmosphere()
         .navigationTitle(album.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -79,12 +79,12 @@ struct PhotosScreen: View {
                     .padding(.top, 80)
             } else {
                 Text(summary(store.photos.count))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.textSoft)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 6)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                     ForEach(store.photos) { photo in
                         Button {
                             viewing = photo
@@ -92,7 +92,7 @@ struct PhotosScreen: View {
                             Color.clear
                                 .aspectRatio(1, contentMode: .fit)
                                 .overlay { RemoteImage(path: photo.thumbPath) }
-                                .clipShape(.rect(cornerRadius: 10))
+                                .clipShape(.rect(cornerRadius: 14, style: .continuous))
                                 .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
@@ -167,10 +167,11 @@ private struct UploadBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(text).font(.subheadline.weight(.medium))
-            if let value { ProgressView(value: value) } else { ProgressView().frame(maxWidth: .infinity, alignment: .leading) }
+            if let value { ProgressView(value: value).tint(Theme.accent) } else { ProgressView().frame(maxWidth: .infinity, alignment: .leading) }
         }
         .padding(16)
-        .background(.regularMaterial, in: .rect(cornerRadius: Theme.corner))
+        .background(Theme.sheet, in: .rect(cornerRadius: Theme.corner, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).strokeBorder(Theme.line) }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
         .transition(.move(edge: .bottom).combined(with: .opacity))

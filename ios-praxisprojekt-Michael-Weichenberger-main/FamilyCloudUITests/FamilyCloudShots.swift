@@ -34,7 +34,7 @@ final class FamilyCloudShots: XCTestCase {
         XCTAssertTrue(app.buttons["welcome.submit"].waitForExistence(timeout: 90))
         try shot("01-anmeldung")
 
-        app.segmentedControls.buttons["Als Gast"].tap()
+        app.buttons["Als Gast"].tap()
         type("Opa Karl", into: app.textFields["welcome.name"])
         type("sunn-y234", into: app.textFields["welcome.code"])
         app.buttons["welcome.terms"].tap()
@@ -79,7 +79,7 @@ final class FamilyCloudShots: XCTestCase {
     private func registerTour() throws {
         launch()
         XCTAssertTrue(app.buttons["welcome.submit"].waitForExistence(timeout: 90))
-        app.segmentedControls.buttons["Neu hier"].tap()
+        app.buttons["Neu hier"].tap()
         type("Anna", into: app.textFields["welcome.name"])
         type("anna@example.com", into: app.textFields["welcome.email"])
         type("geheim123", into: app.secureTextFields["welcome.password"])

@@ -16,16 +16,16 @@ struct ConfirmSheet: View {
         VStack(spacing: 14) {
             Image(systemName: systemImage)
                 .font(.title2)
-                .foregroundStyle(Theme.accent)
-                .frame(width: 52, height: 52)
-                .background(Theme.accentSoft, in: .circle)
+                .foregroundStyle(Theme.onAccent)
+                .frame(width: 56, height: 56)
+                .background(Theme.accentGradient, in: .circle)
                 .accessibilityHidden(true)
             Text(title)
                 .font(Theme.title(.title3))
                 .multilineTextAlignment(.center)
             Text(message)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.textSoft)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action) {
@@ -35,7 +35,8 @@ struct ConfirmSheet: View {
             .buttonStyle(PrimaryButtonStyle())
             .padding(.top, 6)
             Button("Abbrechen") { dismiss() }
-                .font(.body.weight(.medium))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Theme.accent)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
         .padding(.horizontal, 24)
@@ -44,7 +45,7 @@ struct ConfirmSheet: View {
         .frame(maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .presentationDetents([.height(height)])
-        .presentationBackground(Theme.surface)
+        .presentationBackground(Theme.sheet)
         .presentationDragIndicator(.visible)
     }
 }
