@@ -20,8 +20,8 @@ struct SettingsView: View {
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                             Text(InviteCode.formatted(family.inviteCode))
-                                .font(.system(.title, design: .monospaced).weight(.semibold))
-                                .foregroundStyle(Theme.accent)
+                                .font(.system(.largeTitle, design: .monospaced).weight(.bold))
+                                .foregroundStyle(Theme.accentGradient)
                                 .textSelection(.enabled)
                                 .accessibilityIdentifier("settings.code")
                         }
@@ -52,9 +52,9 @@ struct SettingsView: View {
                                 Text(member.name)
                                 Spacer()
                                 if member.id == session.user?.id {
-                                    Text("Du").foregroundStyle(.secondary)
+                                    Text("Du").foregroundStyle(Theme.textSoft)
                                 } else if member.isGuest {
-                                    Text("Gast").foregroundStyle(.secondary)
+                                    Text("Gast").foregroundStyle(Theme.textSoft)
                                 }
                             }
                         }
@@ -73,6 +73,7 @@ struct SettingsView: View {
                     .accessibilityIdentifier("settings.signOut")
                     if session.user?.isGuest == false {
                         Button("Konto löschen", role: .destructive) { confirmDelete = true }
+                            .foregroundStyle(Theme.danger)
                             .accessibilityIdentifier("settings.deleteAccount")
                     }
                 } header: {
@@ -97,7 +98,7 @@ struct SettingsView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(Theme.background)
+            .atmosphere()
             .navigationTitle("Einstellungen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -13,7 +13,7 @@ final class FamilyCloudUITests: XCTestCase {
 
     func testGanzerAblauf() {
         // Registrieren
-        app.segmentedControls.buttons["Neu hier"].tap()
+        app.buttons["Neu hier"].tap()
         type("Anna", into: app.textFields["welcome.name"])
         type("anna@example.com", into: app.textFields["welcome.email"])
         type("geheim123", into: app.secureTextFields["welcome.password"])
@@ -92,7 +92,7 @@ final class FamilyCloudUITests: XCTestCase {
     }
 
     func testBeitretenMitCode() {
-        app.segmentedControls.buttons["Als Gast"].tap()
+        app.buttons["Als Gast"].tap()
         type("Opa Karl", into: app.textFields["welcome.name"])
         app.buttons["welcome.terms"].tap()
 

@@ -7,7 +7,7 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            Atmosphere()
             switch session.state {
             case .loading:
                 ProgressView()

@@ -24,7 +24,7 @@ struct AlbumsScreen: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Theme.background)
+            .atmosphere()
             .navigationTitle(family.name)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -83,17 +83,19 @@ struct AlbumsScreen: View {
                         newName = ""
                         showNewAlbum = true
                     }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .frame(maxWidth: 240)
                     .accessibilityIdentifier("albums.addFirst")
                 }
-                .padding(.top, 80)
+                .padding(.top, 60)
             } else {
                 Text(summary(store.albums))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.textSoft)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 20)
                     .accessibilityIdentifier("albums.summary")
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14, alignment: .top)], spacing: 14) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16, alignment: .top)], spacing: 16) {
                     ForEach(store.albums) { album in
                         NavigationLink(value: album) {
                             AlbumCard(album: album)
@@ -165,7 +167,8 @@ struct NameSheet: View {
                 .disabled(isEmpty)
                 .accessibilityIdentifier("name.save")
             Button("Abbrechen") { dismiss() }
-                .font(.body.weight(.medium))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Theme.accent)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
         .padding(.horizontal, 24)
@@ -173,7 +176,7 @@ struct NameSheet: View {
         .padding(.bottom, 8)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .presentationDetents([.height(height)])
-        .presentationBackground(Theme.background)
+        .presentationBackground(Theme.sheet)
         .presentationDragIndicator(.visible)
         .onAppear { focused = true }
     }
@@ -216,7 +219,12 @@ struct AlbumCard: View {
                 // Der Verlauf dunkelt das Foto unten ab, damit die Schrift auf jedem Bild lesbar bleibt.
                 .background(LinearGradient(colors: [.clear, .black.opacity(0.72)], startPoint: .top, endPoint: .bottom))
             }
-            .clipShape(.rect(cornerRadius: Theme.corner))
+            .clipShape(.rect(cornerRadius: Theme.corner, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                    .strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(0.35), radius: 16, y: 10)
             .contentShape(.rect)
             .accessibilityElement(children: .combine)
     }

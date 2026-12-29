@@ -16,6 +16,7 @@ struct FamilyCloudApp: App {
                 .environment(app)
                 .environment(app.session)
                 .tint(Theme.accent)
+                .preferredColorScheme(.dark)
         }
     }
 }

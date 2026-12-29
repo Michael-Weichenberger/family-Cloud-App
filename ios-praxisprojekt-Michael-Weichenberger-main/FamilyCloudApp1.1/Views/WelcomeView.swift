@@ -29,13 +29,9 @@ struct WelcomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 28) {
+            VStack(spacing: 22) {
                 header
-                Picker("Art der Anmeldung", selection: $mode) {
-                    ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("welcome.mode")
+                SegmentBar(options: Mode.allCases.map { (value: $0, label: $0.rawValue) }, selection: $mode)
 
                 VStack(spacing: 12) {
                     if mode != .signIn {
@@ -89,12 +85,12 @@ struct WelcomeView: View {
                         Button("Passwort vergessen?") {
                             Task { await session.sendPasswordReset(email: email) }
                         }
-                        .font(.subheadline)
+                        .font(.subheadline.weight(.semibold))
                         .accessibilityIdentifier("welcome.reset")
                     }
                     Text(hint)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSoft)
                         .multilineTextAlignment(.center)
                     Link("Datenschutzerklärung", destination: Legal.privacyPolicy)
                         .font(.footnote)
@@ -102,7 +98,8 @@ struct WelcomeView: View {
                 }
             }
             .padding(.horizontal, 24)
-            .padding(.vertical, 32)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
             .frame(maxWidth: 480)
             .frame(maxWidth: .infinity)
         }
@@ -114,25 +111,32 @@ struct WelcomeView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 10) {
-            BrandMark()
-                .padding(.bottom, 8)
-            Text("Family Cloud")
-                .font(Theme.title())
-            Text("Eure Fotos an einem Ort, nur für die Familie.")
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                BrandMark(size: 38)
+                Text("Family Cloud")
+                    .font(Theme.title(.headline))
+                Spacer()
+            }
+            PhotoStackArt()
+                .frame(height: 150)
+                .padding(.vertical, 4)
+            PageTitle("Eure Fotos.\n", accent: "Nur für die Familie.")
+            Text("Alben anlegen, Fotos teilen, Oma und Opa per Code einladen.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.textSoft)
             if app.isDemo {
                 Text("Demo-Modus: ohne Server, Code der Beispielfamilie \(InviteCode.formatted(DemoBackend.sampleInviteCode))")
                     .font(.footnote)
-                    .multilineTextAlignment(.center)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
-                    .background(Theme.accentSoft, in: .capsule)
+                    .background(.white.opacity(0.08), in: .rect(cornerRadius: 14, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.line) }
                     .accessibilityIdentifier("welcome.demo")
             }
         }
-        .padding(.top, 24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 8)
     }
 
     private var actionTitle: String {
@@ -168,7 +172,7 @@ struct WelcomeView: View {
             } label: {
                 Image(systemName: acceptedTerms ? "checkmark.square.fill" : "square")
                     .font(.title2)
-                    .foregroundStyle(acceptedTerms ? Theme.accent : .secondary)
+                    .foregroundStyle(acceptedTerms ? Theme.accent : Theme.textSoft)
                     .frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityLabel("Nutzungsbedingungen zustimmen")

@@ -13,10 +13,9 @@ struct FamilySetupView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Hallo \(userName)")
-                        .font(Theme.title())
+                    PageTitle("Hallo ", accent: "\(userName).")
                     Text("Zu welcher Familie gehörst du?")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSoft)
                 }
                 .padding(.top, 32)
 
@@ -52,7 +51,7 @@ struct FamilySetupView: View {
                 Button("Abmelden") {
                     Task { await session.signOut() }
                 }
-                .frame(maxWidth: .infinity)
+                .buttonStyle(SecondaryButtonStyle())
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 32)
@@ -66,12 +65,10 @@ struct FamilySetupView: View {
     private func card(title: String, text: String, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(Theme.title(.title3))
-            Text(text).font(.subheadline).foregroundStyle(.secondary)
+            Text(text).font(.subheadline).foregroundStyle(Theme.textSoft)
             content()
         }
-        .padding(18)
-        .background(Theme.surface, in: .rect(cornerRadius: Theme.corner))
-        .overlay { RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.line) }
+        .cardSurface()
     }
 }
 
@@ -80,5 +77,5 @@ struct FamilySetupView: View {
     FamilySetupView(userName: "Anna")
         .environment(app)
         .environment(app.session)
-        .background(Theme.background)
+        .atmosphere()
 }

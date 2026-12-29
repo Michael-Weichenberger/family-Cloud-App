@@ -27,7 +27,7 @@ final class FamilyCloudLiveTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["welcome.demo"].exists, "Die App läuft im Demo-Modus, die Firebase-Konfiguration fehlt")
 
         // Ein Konto aus einem abgebrochenen Lauf kann noch angemeldet sein
-        let modes = app.segmentedControls.firstMatch
+        let modes = app.buttons["Neu hier"]
         if !modes.waitForExistence(timeout: 60) {
             if app.buttons["albums.settings"].exists {
                 tap(app.buttons["albums.settings"])
@@ -40,7 +40,7 @@ final class FamilyCloudLiveTests: XCTestCase {
         XCTAssertTrue(modes.waitForExistence(timeout: 60), errorText())
 
         // Konto anlegen
-        tap(app.segmentedControls.buttons["Neu hier"])
+        tap(app.buttons["Neu hier"])
         tap(app.buttons["welcome.terms"])
         type("Testkonto", into: app.textFields["welcome.name"])
         type(email, into: app.textFields["welcome.email"])
@@ -96,7 +96,7 @@ final class FamilyCloudLiveTests: XCTestCase {
         XCTAssertTrue(app.buttons["welcome.submit"].waitForExistence(timeout: 60))
 
         // Ein Gast tritt mit dem Code bei und sieht das Album
-        tap(app.segmentedControls.buttons["Als Gast"])
+        tap(app.buttons["Als Gast"])
         tap(app.buttons["welcome.terms"])
         type("Gast", into: app.textFields["welcome.name"])
         type(code + "\n", into: app.textFields["welcome.code"])
@@ -109,7 +109,7 @@ final class FamilyCloudLiveTests: XCTestCase {
         XCTAssertTrue(app.buttons["welcome.submit"].waitForExistence(timeout: 60))
 
         // Wieder mit dem Konto anmelden: Familie und Album kommen vom Server zurück
-        tap(app.segmentedControls.buttons["Anmelden"])
+        tap(app.buttons["Anmelden"])
         type(email, into: app.textFields["welcome.email"])
         type(password + "\n", into: app.secureTextFields["welcome.password"])
         dismissPasswordPrompt()
@@ -137,7 +137,7 @@ final class FamilyCloudLiveTests: XCTestCase {
         XCTAssertTrue(app.buttons["welcome.submit"].waitForExistence(timeout: 60), errorText())
 
         // Mit dem letzten Mitglied ist die Familie verschwunden: Der Code gilt nicht mehr
-        tap(app.segmentedControls.buttons["Als Gast"])
+        tap(app.buttons["Als Gast"])
         tap(app.buttons["welcome.terms"])
         type("Nachzügler", into: app.textFields["welcome.name"])
         type(code + "\n", into: app.textFields["welcome.code"])
