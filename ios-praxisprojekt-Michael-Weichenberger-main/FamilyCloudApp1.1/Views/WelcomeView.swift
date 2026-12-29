@@ -115,10 +115,8 @@ struct WelcomeView: View {
 
     private var header: some View {
         VStack(spacing: 10) {
-            Image(systemName: "photo.on.rectangle.angled")
-                .font(.system(size: 44, weight: .light))
-                .foregroundStyle(Theme.accent)
-                .accessibilityHidden(true)
+            BrandMark()
+                .padding(.bottom, 8)
             Text("Family Cloud")
                 .font(Theme.title())
             Text("Eure Fotos an einem Ort, nur für die Familie.")

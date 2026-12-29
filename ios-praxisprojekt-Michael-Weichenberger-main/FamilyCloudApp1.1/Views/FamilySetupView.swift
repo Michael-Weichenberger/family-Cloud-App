@@ -65,7 +65,7 @@ struct FamilySetupView: View {
 
     private func card(title: String, text: String, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.headline)
+            Text(title).font(Theme.title(.title3))
             Text(text).font(.subheadline).foregroundStyle(.secondary)
             content()
         }

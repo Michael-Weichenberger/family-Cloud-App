@@ -12,11 +12,29 @@ enum Theme {
     static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x2A1516)
     static let accentSoft = dynamic(light: 0xF3E3E1, dark: 0x3A2A29)
     static let line = dynamic(light: 0xE6DDD2, dark: 0x3A322B)
+    /// Die Farben des App-Icons, in beiden Modi gleich.
+    static let brand = dynamic(light: 0xA85A5E, dark: 0xA85A5E)
+    static let cream = dynamic(light: 0xFBF7F0, dark: 0xFBF7F0)
 
     static let corner: CGFloat = 16
 
     static func title(_ style: Font.TextStyle = .largeTitle) -> Font {
         .system(style, design: .serif).weight(.semibold)
+    }
+
+    /// Die Titel der Navigationsleiste bekommen dieselbe Serifenschrift wie alle anderen Titel.
+    @MainActor
+    static func applyNavigationFonts() {
+        let bar = UINavigationBar.appearance()
+        bar.largeTitleTextAttributes = [.font: uiTitle(.largeTitle)]
+        bar.titleTextAttributes = [.font: uiTitle(.headline)]
+    }
+
+    private static func uiTitle(_ style: UIFont.TextStyle) -> UIFont {
+        let base = UIFont.preferredFont(forTextStyle: style).fontDescriptor
+        let serif = base.withDesign(.serif) ?? base
+        let weighted = serif.addingAttributes([.traits: [UIFontDescriptor.TraitKey.weight: UIFont.Weight.semibold]])
+        return UIFont(descriptor: weighted, size: 0)
     }
 
     private static func dynamic(light: UInt32, dark: UInt32) -> Color {

@@ -78,6 +78,12 @@ struct PhotosScreen: View {
                                        description: Text("Tippe oben auf das Plus, um die ersten hinzuzufügen."))
                     .padding(.top, 80)
             } else {
+                Text(summary(store.photos.count))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 3), count: 3), spacing: 3) {
                     ForEach(store.photos) { photo in
                         Button {
@@ -109,6 +115,11 @@ struct PhotosScreen: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: store.upload != nil || isPreparing)
+    }
+
+    private func summary(_ count: Int) -> String {
+        let photos = count == 1 ? "1 Foto" : "\(count) Fotos"
+        return album.createdByName.isEmpty ? photos : "\(photos) · angelegt von \(album.createdByName)"
     }
 
     /// Liest die gewählten Fotos, verkleinert sie abseits der Oberfläche und lädt sie hoch.

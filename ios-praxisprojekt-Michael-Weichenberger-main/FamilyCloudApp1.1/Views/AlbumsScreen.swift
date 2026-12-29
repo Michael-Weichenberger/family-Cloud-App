@@ -87,7 +87,13 @@ struct AlbumsScreen: View {
                 }
                 .padding(.top, 80)
             } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16)], spacing: 20) {
+                Text(summary(store.albums))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .accessibilityIdentifier("albums.summary")
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16, alignment: .top)], spacing: 22) {
                     ForEach(store.albums) { album in
                         NavigationLink(value: album) {
                             AlbumCard(album: album)
@@ -103,7 +109,9 @@ struct AlbumsScreen: View {
                         }
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
             }
         }
         .refreshable { await store.load() }
@@ -112,6 +120,12 @@ struct AlbumsScreen: View {
         }
         // Lädt auch beim Zurückkommen aus einem Album neu, damit Anzahl und Titelbild stimmen.
         .onAppear { Task { await store.load() } }
+    }
+
+    private func summary(_ albums: [Album]) -> String {
+        let photos = albums.reduce(0) { $0 + $1.photoCount }
+        let albumText = albums.count == 1 ? "1 Album" : "\(albums.count) Alben"
+        return "\(albumText) · \(photos == 1 ? "1 Foto" : "\(photos) Fotos")"
     }
 
     private var deleteTitle: String {
@@ -133,33 +147,34 @@ struct NameSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
+    @State private var height: CGFloat = 260
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 16) {
-                TextField(placeholder, text: $text)
-                    .focused($focused)
-                    .submitLabel(.done)
-                    .onSubmit(save)
-                    .fieldStyle()
-                    .accessibilityIdentifier("name.field")
-                Button(action, action: save)
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(isEmpty)
-                    .accessibilityIdentifier("name.save")
-                Spacer(minLength: 0)
-            }
-            .padding(20)
-            .background(Theme.background)
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
-                }
-            }
+        VStack(spacing: 14) {
+            Text(title)
+                .font(Theme.title(.title3))
+                .accessibilityAddTraits(.isHeader)
+            TextField(placeholder, text: $text)
+                .focused($focused)
+                .submitLabel(.done)
+                .onSubmit(save)
+                .fieldStyle()
+                .accessibilityIdentifier("name.field")
+            Button(action, action: save)
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(isEmpty)
+                .accessibilityIdentifier("name.save")
+            Button("Abbrechen") { dismiss() }
+                .font(.body.weight(.medium))
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .presentationDetents([.height(240)])
+        .padding(.horizontal, 24)
+        .padding(.top, 30)
+        .padding(.bottom, 8)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        .presentationDetents([.height(height)])
+        .presentationBackground(Theme.background)
+        .presentationDragIndicator(.visible)
         .onAppear { focused = true }
     }
 
@@ -184,10 +199,20 @@ struct AlbumCard: View {
                 .aspectRatio(1, contentMode: .fit)
                 .overlay { RemoteImage(path: album.coverThumbPath) }
                 .clipShape(.rect(cornerRadius: Theme.corner))
+                .overlay { RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.line.opacity(0.7)) }
+                // Zwei Blätter schauen unten hervor: Ein Album ist ein Stapel Fotos.
+                .background {
+                    RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.line)
+                        .padding(.horizontal, 20).offset(y: 12)
+                    RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.accent.opacity(0.28))
+                        .padding(.horizontal, 10).offset(y: 6)
+                }
+                .padding(.bottom, 12)
             VStack(alignment: .leading, spacing: 2) {
                 Text(album.name)
-                    .font(.system(.headline, design: .serif))
-                    .lineLimit(1)
+                    .font(Theme.title(.headline))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
                 Text(subtitle)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
