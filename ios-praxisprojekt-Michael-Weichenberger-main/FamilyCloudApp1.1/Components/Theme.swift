@@ -71,20 +71,12 @@ struct Atmosphere: View {
             let height = geometry.size.height
             ZStack {
                 Theme.night
-                Circle()
-                    .fill(Theme.rose.opacity(0.60))
-                    .frame(width: width * 1.0)
-                    .blur(radius: 110)
+                // Weiche Lichtflecken als Verläufe statt Weichzeichner: gleiches Bild, kaum Rechenlast.
+                glow(Theme.rose.opacity(0.52), radius: width * 0.95)
                     .offset(x: width * 0.36, y: -height * 0.42)
-                Circle()
-                    .fill(Theme.plum.opacity(0.36))
-                    .frame(width: width * 0.8)
-                    .blur(radius: 120)
+                glow(Theme.plum.opacity(0.32), radius: width * 0.85)
                     .offset(x: -width * 0.48, y: -height * 0.10)
-                Circle()
-                    .fill(Theme.accentTop.opacity(0.16))
-                    .frame(width: width * 0.9)
-                    .blur(radius: 130)
+                glow(Theme.accentTop.opacity(0.14), radius: width * 0.95)
                     .offset(x: -width * 0.25, y: height * 0.46)
             }
             .frame(width: width, height: height)
@@ -92,6 +84,14 @@ struct Atmosphere: View {
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+    }
+
+    private func glow(_ color: Color, radius: CGFloat) -> some View {
+        RadialGradient(
+            colors: [color, color.opacity(0.45), color.opacity(0)],
+            center: .center, startRadius: 0, endRadius: radius
+        )
+        .frame(width: radius * 2, height: radius * 2)
     }
 }
 
@@ -225,11 +225,12 @@ struct PhotoStackArt: View {
             let width = min(geometry.size.width * 0.50, geometry.size.height * 0.82)
             let height = width * 1.18
             ZStack {
-                Circle()
-                    .fill(Theme.accentBottom.opacity(0.45))
-                    .frame(width: width * 1.2)
-                    .blur(radius: width * 0.32)
-                    .offset(y: height * 0.18)
+                RadialGradient(
+                    colors: [Theme.accentBottom.opacity(0.42), Theme.accentBottom.opacity(0)],
+                    center: .center, startRadius: 0, endRadius: width * 0.95
+                )
+                .frame(width: width * 1.9, height: width * 1.9)
+                .offset(y: height * 0.18)
                 photo(width, height, sky: [Color(hex: 0x8E6BD1), Color(hex: 0xE58FB0)], hill: Color(hex: 0x4B2F7A))
                     .rotationEffect(.degrees(-14))
                     .offset(x: -width * 0.46, y: height * 0.06)
