@@ -6,9 +6,11 @@ Family Cloud ist eine App, mit der Familien Fotos in gemeinsamen Alben sammeln. 
 
 ## Verantwortlich
 
-Michael Weichenberger
-[Anschrift ergänzen]
-E-Mail: [Kontaktadresse ergänzen]
+Michael Weichenberger, MW Webdesign  
+Deuringer Straße 1  
+86462 Langweid am Lech  
+Deutschland  
+E-Mail: info@mw-itservices.de
 
 ## Welche Daten die App verarbeitet
 
