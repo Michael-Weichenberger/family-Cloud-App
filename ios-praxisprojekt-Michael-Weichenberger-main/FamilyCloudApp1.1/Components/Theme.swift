@@ -3,26 +3,28 @@ import UIKit
 
 /// Farben und Schrift der App. Jede Farbe hat eine helle und eine dunkle Fassung.
 enum Theme {
-    /// Warmes Papier im Hellen, dunkles Holz im Dunklen.
-    static let background = dynamic(light: 0xFAF6F0, dark: 0x16120F)
+    /// Kühles, helles Weiß wie ein Himmel im Hellen, neutrales Blauschwarz im Dunklen.
+    static let background = dynamic(light: 0xF4F6FA, dark: 0x0E1116)
     /// Flächen, die sich vom Hintergrund abheben: Karten und Eingabefelder.
-    static let surface = dynamic(light: 0xFFFFFF, dark: 0x231D18)
-    /// Altrosa, die Farbe der ersten Fassung der App, kräftig genug für Text und Knöpfe.
-    static let accent = dynamic(light: 0xA85A5E, dark: 0xE6A9A6)
-    static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x2A1516)
-    static let accentSoft = dynamic(light: 0xF3E3E1, dark: 0x3A2A29)
-    static let line = dynamic(light: 0xE6DDD2, dark: 0x3A322B)
+    static let surface = dynamic(light: 0xFFFFFF, dark: 0x181C24)
+    /// Altrosa, die Farbe des App-Icons, kräftig genug für Text und Knöpfe.
+    static let accent = dynamic(light: 0xA85A5E, dark: 0xF0A9AB)
+    static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x2A1418)
+    static let accentSoft = dynamic(light: 0xF7E6E8, dark: 0x33252A)
+    static let line = dynamic(light: 0xE2E6ED, dark: 0x2A303B)
     /// Die Farben des App-Icons, in beiden Modi gleich.
     static let brand = dynamic(light: 0xA85A5E, dark: 0xA85A5E)
     static let cream = dynamic(light: 0xFBF7F0, dark: 0xFBF7F0)
 
-    static let corner: CGFloat = 16
+    static let corner: CGFloat = 22
+    static let fieldCorner: CGFloat = 14
 
+    /// Titel stehen in der runden Schrift, fett. Sie wirkt freundlich und ist gut lesbar.
     static func title(_ style: Font.TextStyle = .largeTitle) -> Font {
-        .system(style, design: .serif).weight(.semibold)
+        .system(style, design: .rounded).weight(.bold)
     }
 
-    /// Die Titel der Navigationsleiste bekommen dieselbe Serifenschrift wie alle anderen Titel.
+    /// Die Titel der Navigationsleiste bekommen dieselbe runde Schrift wie alle anderen Titel.
     @MainActor
     static func applyNavigationFonts() {
         let bar = UINavigationBar.appearance()
@@ -32,8 +34,8 @@ enum Theme {
 
     private static func uiTitle(_ style: UIFont.TextStyle) -> UIFont {
         let base = UIFont.preferredFont(forTextStyle: style).fontDescriptor
-        let serif = base.withDesign(.serif) ?? base
-        let weighted = serif.addingAttributes([.traits: [UIFontDescriptor.TraitKey.weight: UIFont.Weight.semibold]])
+        let rounded = base.withDesign(.rounded) ?? base
+        let weighted = rounded.addingAttributes([.traits: [UIFontDescriptor.TraitKey.weight: UIFont.Weight.bold]])
         return UIFont(descriptor: weighted, size: 0)
     }
 
@@ -57,7 +59,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .font(.headline)
             .frame(maxWidth: .infinity, minHeight: 50)
             .foregroundStyle(Theme.onAccent)
-            .background(Theme.accent, in: .capsule)
+            .background(Theme.accent, in: .rect(cornerRadius: Theme.fieldCorner))
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
@@ -69,8 +71,8 @@ extension View {
     func fieldStyle() -> some View {
         padding(.horizontal, 16)
             .frame(minHeight: 50)
-            .background(Theme.surface, in: .rect(cornerRadius: 12))
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line) }
+            .background(Theme.surface, in: .rect(cornerRadius: Theme.fieldCorner))
+            .overlay { RoundedRectangle(cornerRadius: Theme.fieldCorner).strokeBorder(Theme.line) }
     }
 }
 

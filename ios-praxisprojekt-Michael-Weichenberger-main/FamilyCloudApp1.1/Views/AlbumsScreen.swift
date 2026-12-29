@@ -93,7 +93,7 @@ struct AlbumsScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 20)
                     .accessibilityIdentifier("albums.summary")
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16, alignment: .top)], spacing: 22) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14, alignment: .top)], spacing: 14) {
                     ForEach(store.albums) { album in
                         NavigationLink(value: album) {
                             AlbumCard(album: album)
@@ -189,38 +189,36 @@ struct NameSheet: View {
     }
 }
 
-/// Ein Album im Raster: Titelbild, Name, Anzahl der Fotos.
+/// Ein Album im Raster: eine große Fotokarte mit Name und Anzahl im Bild.
 struct AlbumCard: View {
     let album: Album
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Color.clear
-                .aspectRatio(1, contentMode: .fit)
-                .overlay { RemoteImage(path: album.coverThumbPath) }
-                .clipShape(.rect(cornerRadius: Theme.corner))
-                .overlay { RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.line.opacity(0.7)) }
-                // Zwei Blätter schauen unten hervor: Ein Album ist ein Stapel Fotos.
-                .background {
-                    RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.line)
-                        .padding(.horizontal, 20).offset(y: 12)
-                    RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.accent.opacity(0.28))
-                        .padding(.horizontal, 10).offset(y: 6)
+        Color.clear
+            .aspectRatio(4 / 5, contentMode: .fit)
+            .overlay { RemoteImage(path: album.coverThumbPath) }
+            .overlay(alignment: .bottomLeading) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(album.name)
+                        .font(Theme.title(.headline))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Text(subtitle)
+                        .font(.caption)
+                        .opacity(0.9)
+                        .lineLimit(1)
                 }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
                 .padding(.bottom, 12)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(album.name)
-                    .font(Theme.title(.headline))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                Text(subtitle)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                .padding(.top, 44)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Der Verlauf dunkelt das Foto unten ab, damit die Schrift auf jedem Bild lesbar bleibt.
+                .background(LinearGradient(colors: [.clear, .black.opacity(0.72)], startPoint: .top, endPoint: .bottom))
             }
-        }
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
+            .clipShape(.rect(cornerRadius: Theme.corner))
+            .contentShape(.rect)
+            .accessibilityElement(children: .combine)
     }
 
     private var subtitle: String {

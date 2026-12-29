@@ -90,6 +90,13 @@ final class FamilyCloudShots: XCTestCase {
         app.buttons["welcome.terms"].tap()
         app.buttons["welcome.submit"].tap()
         XCTAssertTrue(app.textFields["setup.familyName"].waitForExistence(timeout: 30))
+        // iOS bietet nach dem Anlegen an, das Passwort zu sichern. Der Hinweis gehört nicht zur App und verdeckt sie.
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for later in [springboard.buttons["Später"], app.buttons["Später"], springboard.buttons["Not Now"]]
+        where later.waitForExistence(timeout: 4) {
+            later.tap()
+            break
+        }
         try shot("10-familie")
         app.terminate()
     }

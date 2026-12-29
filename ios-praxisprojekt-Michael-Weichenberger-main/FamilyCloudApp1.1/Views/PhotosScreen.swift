@@ -84,7 +84,7 @@ struct PhotosScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 6)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 3), count: 3), spacing: 3) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
                     ForEach(store.photos) { photo in
                         Button {
                             viewing = photo
@@ -92,7 +92,7 @@ struct PhotosScreen: View {
                             Color.clear
                                 .aspectRatio(1, contentMode: .fit)
                                 .overlay { RemoteImage(path: photo.thumbPath) }
-                                .clipped()
+                                .clipShape(.rect(cornerRadius: 10))
                                 .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
@@ -100,6 +100,8 @@ struct PhotosScreen: View {
                         .accessibilityIdentifier("photo.cell")
                     }
                 }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 16)
             }
         }
         .refreshable { await store.load() }
